@@ -1,0 +1,722 @@
+LIMIAR — BUILD 8.21.1 · MAGIC TANKER · INSPETOR DE CABEÇA E REVISÃO MULTI-ÂNGULO
+- Novo inspetor de cabeça (inspetor-cabeca.html, ferramenta de desenvolvimento fora do jogo): renderiza a cabeça real, pelo mesmo módulo 3D, em escala grande (512 px) e em nove vistas: câmera do jogo ampliada, frente, dois perfis, dois 3/4, costas, por baixo e por cima. Tem guias de proporção (topo do crânio, sobrancelhas, olhos, base do nariz, boca, mento, faixa da orelha), pose parada/andando/correndo e animação. Tudo é código: sem imagens, sem rede.
+- Renderer: render() aceita inspect: { view, size, displaySize }. O render normal do jogo não muda (192 px, mesmo enquadramento); o tamanho volta ao normal no quadro seguinte. Novas funções: getHeadInspectionViews, projectHeadPoint e headLandmarks (marcos faciais medidos na geometria).
+- Revisão: 16 primitivas da cabeça estavam 100% enterradas em outros volumes (fossa temporal posterior, crista temporal, seis volumes occipitais, um segmento da anti-hélice, o bloco central do terço inferior e os dois segmentos malares). A verificação por mapas de profundidade em 6 vistas mostrou diferença em 2 de 60.600 amostras ao removê-las. A silhueta occipital vem do perfil da malha craniana.
+- Detalhes que existiam no código mas nunca apareciam foram assentados na superfície real: crista malar (skinLight) e sombra infraorbital (agora abaixo da crista) estavam 0,02 enterradas; o plano de luz do masseter também. Os pontos foram medidos sobre a superfície e assentam 0,0035 acima dela.
+- Novos testes: magic-tanker-head-visibility (nenhuma primitiva 100% enterrada e toda a face simétrica) e magic-tanker-head-inspector (vistas, projeção, render em escala grande sem afetar o render normal, página sem recursos externos). Suíte: 40 testes. Versão do renderer: '0.8.21-head-review'.
+- Preservados rig, animações, equipamentos, controles, mecânicas, malha mandibular, queixo e demais regiões da face.
+
+LIMIAR — BUILD 8.21.0 · MAGIC TANKER · FLUIDEZ DE BRAÇOS, TRONCO E CABEÇA
+- Onda fluidWave (seno + harmônico) no balanço de ombros e cotovelos.
+- Cascata de atraso ombro → úmero → antebraço para o braço não parecer bloco rígido.
+- Tronco com mais contrarotação axial fluida (pelve/abdômen/tórax).
+- Cabeça e pescoço descem bem levemente na corrida, sem voltar ao efeito tartaruga.
+- Versão: '0.8.21-fluid-motion'.
+
+LIMIAR — BUILD 8.20.0 · MAGIC TANKER · CORRIDA NATURAL (SEM TARTARUGA)
+- Inclinação reduzida e redistribuída: lean moderado no quadril/torso, cabeça estabiliza o olhar (fim do efeito tartaruga).
+- Braços com mais alcance à frente: cotovelo com viés sagital, punho avança mais na fase frontal, cotovelo sobe no pump.
+- Abdução e pitch de ombro mantidos abertos; caminhada continua mais contida que o sprint.
+- Versão: '0.8.20-natural-run'.
+
+LIMIAR — BUILD 8.19.0 · MAGIC TANKER · INCLINAÇÃO DE CORRIDA E BRAÇOS LIVRES
+- Inclinação do tronco na corrida aumentada (leanGain 0.28→0.42 no sprint); torso e abdômen aplicam mais do lean.
+- Pelve com forwardTilt maior na corrida.
+- Braços: armSwing maior, abdução e pitch de ombro ampliados, cotovelo mais flexionado no pump — deixa de parecer colado ao torso.
+- Cabeça compensa menos o lean para a postura avançada ficar legível. Versão: '0.8.19-run-lean-arms'.
+
+LIMIAR — BUILD 8.18.0 · MAGIC TANKER · CALCANHAR FLUTUANTE
+- Biomecânica do calcanhar na caminhada: heel-strike menos plantado (pitch −0.105), transição mais longa para sola plana e rocker atrasado.
+- footLift de caminhada 0.125 → 0.148; stance 0.60 → 0.58 para um pouco mais de fase aérea.
+- Impacto de caminhada mais largo e com ganho menor; dip corporal reduzido; bump de carga suavizado.
+- Corrida (midfoot) permanece mais seca. Versão: '0.8.18-heel-float'.
+
+LIMIAR — BUILD 8.17.0 · MAGIC TANKER · FÍSICA DE IMPACTO DOS PÉS
+- sampleFootPose: spike de impacto no contato + absorção; caminhada (heel-roll) mais longa/suave, corrida (midfoot) mais curta/forte.
+- Compressão articular breve no tornozelo/dedos no contato; lateralRoll recebe componente de impacto.
+- sampleSupportLoad: carga de apoio com ataque mais rápido, bump de impacto e saída suave no toe-off.
+- sampleFootImpact: agrega os dois pés e produz dip/rebound do centro de massa.
+- Pelve e bob corporal respondem ao impacto (descem no contato, sobem no voo).
+- Versão do renderer: '0.8.17-foot-impact'. Testes: `node tests/run-all.cjs`.
+
+LIMIAR — BUILD 8.16.0 · MAGIC TANKER · PACK DE CORRIDA (PRÉ-CORRIDA → SPRINT)
+- Locomoção em três estágios: walk → jog (pré-corrida) → run (corrida plena).
+- O perfil antigo de corrida virou o jog; o sprint novo tem stance menor (mais voo), footLift maior, passada mais longa e joelho mais alto.
+- Compromisso de sprint: após ~1 s de Shift em movimento, sprintBlend sobe e a animação/velocidade passam do jog (4,85) para o sprint (5,75).
+- sampleRunPose: mais inclinação, balanço de braços e bounce no sprint; flightPulse amplificado.
+- getCycleDistance e fase da passada respeitam o sprintBlend para não deslizar no chão.
+- Foco perdido / aba oculta zera runBlend, sprintBlend e runHoldTime.
+- Versão do renderer: '0.8.16-sprint-pack'. Testes: `node tests/run-all.cjs`.
+
+LIMIAR — BUILD 8.15.0 · MAGIC TANKER · REVISÃO MULTI-ÂNGULO DA CABEÇA
+- Crânio: perfil lofted com occipital mais profundo (cz) e terço médio um pouco mais cheio (rz) para silhueta de perfil e 3/4.
+- Volumes temporais bilaterais (fossa + crista) preenchem o vão órbita–orelha no 3/4 sem poluir a vista frontal.
+- Occipital lateral e polo occipital central fecham a nuca em perfil e em ângulo alto.
+- Orelhas deslocadas para trás (Z negativo) e com trago/antitrago discretos; hélice/concha acompanham o novo encaixe.
+- Nariz: convexidade inferior do dorso, parede lateral da asa e base nasal inferior para leitura de perfil e de baixo.
+- Ângulo gonial: planos laterais extras para catch de luz no 3/4 e silhueta de perfil.
+- Underside submentoniano ampliado (centro + laterais + sombra sob o corpo mandibular) para ângulo baixo e perfil.
+- Preservados boca, malar, nasolabial, mandíbula, olhos, sobrancelhas, pescoço, rig, animações, equipamentos e mecânicas.
+- Versão do renderer: '0.8.15-multi-angle'. Testes: `node tests/run-all.cjs`.
+
+LIMIAR — BUILD 8.14.25 · MAGIC TANKER · QUEIXO E REGIÃO SUBMENTONIANA
+- Queixo refeito sobre a sínfise da malha mandibular: protuberância mentoniana central, dois tubérculos laterais que dão um plano frontal firme e quase quadrado, e volumes de transição para o corpo da mandíbula. O mento fica alinhado ao lábio inferior, sem projeção exagerada.
+- Mentalis logo abaixo do lábio e sulco mentolabial raso e tonal, sem parecer linha desenhada.
+- Região submentoniana: plano curto e levemente mais escuro desce da borda do queixo até o pescoço, formando um ângulo cervicomentoniano nítido, com leve prega submandibular dos dois lados.
+- A base perioral que sustenta os lábios foi mantida. Preservados boca, nariz, olhos, sobrancelhas, malar, nasolabial, mandíbula, orelhas, crânio, pescoço, rig, animações, equipamentos, controles e mecânicas. Versão do renderer: '0.8.14-chin-submental'.
+- Tudo em geometria procedural, sem imagens ou modelos externos. Testes: `node tests/run-all.cjs`.
+
+LIMIAR — BUILD 8.14.24 · MAGIC TANKER · REFINAMENTO DA MANDÍBULA
+- A mandíbula passou a ser uma malha procedural única, varrida do côndilo direito ao esquerdo (1.535 vértices), no mesmo princípio da malha craniana: ramo ascendente, ângulo gonial, corpo mandibular e linha média, com seção que passa de oval a quase retangular para formar uma borda inferior legível sob luz. A simetria é garantida por espelhamento dos nós do arco.
+- Removidos os dois blocos laterais genéricos do terço inferior da face; o bloco central (que sustenta os lábios) foi mantido.
+- Adicionados masseter bilateral com plano de luz, transição retromandibular (liga ramo, lóbulo da orelha e pescoço) e realce discreto no ângulo gonial.
+- Largura bigonial ajustada abaixo da largura craniana: o ramo emerge gradualmente do crânio e o ângulo gonial sobressai cerca de 0,02 unidade, sem criar uma mandíbula mais larga que as maçãs do rosto.
+- Preservados queixo (será refinado na etapa 4), boca, nariz, olhos, sobrancelhas, malar, sulco nasolabial, orelhas, crânio, pescoço, rig, animações, equipamentos, controles e mecânicas. A versão do renderer passa a ser '0.8.14-mandible-refined'.
+- Novas funções expostas para teste: buildMandibleMeshData e sampleMandibleSpine. Nenhuma imagem, sprite, textura ou modelo externo: tudo é geometria gerada por código.
+- Testes: `node tests/run-all.cjs` (38 suítes). Novos: topologia, normais, simetria, continuidade e limites da malha; presença de masseter e transição retromandibular; queixo intacto; e um render com WebGL simulado em 12 poses confirmando que a mandíbula é enviada à GPU e desenhada uma vez por quadro, sem fallback.
+
+LIMIAR — BUILD 8.14.20 · MAGIC TANKER · NARIZ MASCULINO PROCEDURAL
+- Adicionada estrutura nasal masculina procedural: raiz (radix), ponte, dorso, ponta, cartilagens laterais, asas, narinas e columela.
+- A geometria foi posicionada para integrar a testa e a região entre os olhos, mantendo a proporção do nariz e sem avançar para a boca.
+- Preservados olhos elevados, pálpebras, sobrancelhas, crânio, orelhas, nuca, mandíbula, pescoço e todas as regiões corporais anteriores.
+- Nenhuma imagem, textura, sprite ou dependência externa adicionada.
+- Testes: `node tests/run-all.cjs`; validações sintáticas e de integração do nariz procedural.
+
+LIMIAR — BUILD 8.14.19 · MAGIC TANKER · SOBRANCELHAS E AJUSTE DA ALTURA DOS OLHOS
+- Olhos elevados discretamente em 0.012 unidades, mantendo alinhamento entre globos, órbitas, pálpebras, íris, pupilas e reflexos.
+- Adicionadas cristas supraorbitais suaves e sobrancelhas masculinas procedurais de baixa espessura, com expressão neutra e sem franzimento exagerado.
+- Preservados crânio, orelhas, nuca, pescoço, mandíbula e todas as regiões corporais anteriores; nenhum nariz, boca ou cabelo foi adicionado.
+- Nenhuma imagem, textura, sprite ou dependência externa adicionada.
+- Testes: `node tests/run-all.cjs`; a suíte existente verifica geometria ocular, piscadas, encaixes e integração craniana.
+
+LIMIAR — BUILD 8.14.18 · MAGIC TANKER · REGIÃO OCULAR MASCULINA
+- Adicionadas órbitas oculares discretas, globos oculares, esclera, íris castanhas, pupilas e pequenos reflexos, todos construídos por geometria procedural.
+- Implementadas pálpebras superior e inferior em arcos segmentados, com fechamento e reabertura suavizados por amostragem temporal independente da cadência de caminhada/corrida.
+- O olhar permanece predominantemente frontal com microajustes muito sutis; a corrida acrescenta estabilização discreta. Não foram adicionadas sobrancelhas, nariz, boca, cabelo ou capuz.
+- Mantidos crânio, orelhas, mandíbula, nuca, pescoço e todas as demais regiões corporais. Adicionados encaixes `eyes`, `leftEye` e `rightEye`; encaixes anteriores preservados.
+- Nenhuma imagem, textura, sprite ou biblioteca externa adicionada.
+- Testes: `node tests/run-all.cjs` executa 38 suítes; o teste craniano valida malha, normais, encaixes, geometria ocular, gaze e continuidade da piscada.
+
+LIMIAR — BUILD 8.14.15 · MAGIC TANKER · ESTRUTURA CRANIANA CARECA E SEM ROSTO
+- A cabeça temporária foi refinada de três volumes genéricos para uma construção procedural com caixa craniana, coroa, têmporas, região occipital, bloco mandibular e queixo neutro.
+- A superfície frontal permanece lisa e sem olhos, sobrancelhas, nariz, boca, orelhas, cabelo, capuz ou outros detalhes faciais, conforme a decisão de simplificar a cabeça nesta fase.
+- A silhueta foi ajustada para evitar uma esfera perfeita e melhorar a transição entre crânio, mandíbula e pescoço; o encaixe modular `head` foi preservado.
+- A estabilização craniana passou a compensar parte do pitch, roll e deslocamento vertical/lateral recebidos pela cervical, com resposta discreta à aterrissagem, apoio, impulsão e suspensão.
+- Pescoço, tórax, ombros, braços, antebraços, mãos, abdômen, pelve, glúteos, pernas, pés, velocidades, Shift, controles, combate, HUD e Archer Healer foram preservados. Nenhuma imagem, textura, sprite ou dependência externa foi adicionada.
+- Testes: `node tests/run-all.cjs` executa 38 suítes, incluindo varredura de 7.205 poses cranianas/cervicais e verificação de cabeça careca sem detalhes faciais.
+
+LIMIAR — BUILD 8.14.14 · MAGIC TANKER · PESCOÇO ARTICULADO E CABEÇA TEMPORÁRIA CARECA/SEM ROSTO
+- Criada uma hierarquia cervical independente entre tórax e crânio, com transformação própria, pivô anatômico, flexão, inclinação lateral, rotação axial e absorção sutil de impacto.
+- Adicionados volumes procedurais para região cervical central, base do pescoço, garganta, esternocleidomastoideos e trapézio, com transição para clavículas e cintura escapular.
+- O pescoço passa a amortecer parte da inclinação e da oscilação do tórax; o crânio recebe uma compensação adicional para evitar aparência rígida durante caminhada e corrida.
+- A cabeça foi simplificada temporariamente: removidos capuz, cabelo e todos os detalhes faciais (olhos, sobrancelhas, nariz e boca). Mantido apenas o volume craniano careca e a mandíbula neutra para preservar proporções e compatibilidade futura com capacetes.
+- Mantidos os encaixes `head` e `neck`; o slot `neck` controla a cor do gorjal cervical. Nenhuma imagem, textura, sprite ou biblioteca externa foi adicionada.
+- Pernas, pés, pelve, glúteos, abdômen, tórax, ombros, braços, antebraços, mãos, controles, velocidades, combate, HUD e Archer Healer foram preservados.
+- Testes: `node tests/run-all.cjs` executa 37 suítes, incluindo amostragem de 3 perfis de movimento e verificação estática de cabeça careca sem detalhes faciais.
+
+LIMIAR — BUILD 8.14.13 · MAGIC TANKER · MÃOS E DEDOS MASCULINOS ARTICULADOS
+- Substituída a representação antiga de mão por um rig procedural independente, com palma, dorso de luva, quatro dedos e polegar opositor.
+- Cada um dos quatro dedos possui três falanges com articulações visíveis; a flexão varia por dedo para formar uma pegada natural, em vez de fechar todos os dedos como um bloco.
+- O polegar abre em repouso e realiza oposição progressiva na pegada; a mão direita fecha ao redor do cabo da espada, enquanto a mão esquerda permanece mais relaxada ou pode assumir uma pegada futura via offHand.
+- A pose da mão recebe pronação/supinação e desvio do antebraço, mantendo a continuidade entre punho, palma e dedos durante caminhada e corrida.
+- Adicionados encaixes `hands`, `leftPalm`, `rightPalm`, `leftGauntlet` e `rightGauntlet`; os encaixes existentes `leftHand`, `rightHand`, `mainHand` e `offHand` continuam disponíveis.
+- A arma é desenhada antes da mão principal para que os dedos envolvam visualmente o cabo; poções também mantêm uma pegada ajustada.
+- Nenhuma imagem, textura, sprite ou biblioteca externa foi adicionada. Tórax, abdômen, pelve, glúteos, ombros, braços, antebraços, pernas, pés, controles, velocidade, combate, HUD e Archer Healer foram preservados.
+- Testes: `node tests/run-all.cjs` executa 36 suítes; o teste das mãos amostra mais de 115 mil combinações de fase, lado, caminhada/corrida, transição e força de pegada, verificando curvatura, oposição do polegar, limites e continuidade.
+
+LIMIAR — BUILD 8.14.12 · MAGIC TANKER · ANTEBRAÇOS MASCULINOS ARTICULADOS
+- Criada amostragem biomecânica própria para os antebraços, separando flexores, extensores e braquiorradial, com ativação alternada sincronizada ao balanço dos braços.
+- A posição do punho agora é derivada da flexão do cotovelo e do alcance sagital, com amplitude moderada na caminhada e maior flexão funcional na corrida.
+- Adicionadas pronação/supinação controladas e compensação do punho para estabilizar a mão e o equipamento sem oscilação mecânica.
+- A região foi reconstruída proceduralmente com volume-base, massas musculares alinhadas ao eixo cotovelo-punho, tendões discretos e braçadeira em três partes com nervuras metálicas.
+- Criados os encaixes `forearms`, `leftForearm` e `rightForearm`; os slots antigos `leftArm` e `rightArm` permanecem como fallback para compatibilidade de equipamentos.
+- Mãos, dedos e animações de arma não foram redesenhados; mão e arma apenas acompanham a posição atualizada do punho. Tórax, abdômen, pelve, glúteos, ombros, braços superiores, pernas, pés, velocidades, Shift, controles, combate, HUD e Archer Healer foram preservados.
+- Perfil anatômico masculino; toda geometria e animação são procedurais, sem imagens, texturas, sprites ou dependências externas.
+- Testes: `node tests/run-all.cjs` executa 35 suítes; o novo teste amostra 28.840 combinações de ciclo, intensidade de movimento, caminhada/corrida e lado, verificando continuidade, limites articulares, ativação muscular e encaixes.
+
+LIMIAR — BUILD 8.14.10 · MAGIC TANKER · OMBROS MASCULINOS ARTICULADOS
+- Criada amostragem biomecânica escapuloumeral separada para os lados esquerdo e direito, sincronizada com a fase espacial da passada e com o blend caminhada/corrida/repouso.
+- Deltoides, volumes de transição, ombreiras, nervuras, rebites e juntas inferiores passaram a usar pivôs locais independentes em cada ombro.
+- A articulação combina flexão/extensão pequena do úmero, abdução controlada, rotação axial e elevação/ajuste escapular sutil; a corrida recebe maior amplitude que a caminhada sem abrir excessivamente os braços.
+- O início do braço, cotovelo, antebraço, punho e arma/poção acompanham o mesmo pivô de ombro para reduzir separações visuais durante o balanço.
+- Mantido o encaixe compartilhado `shoulders` e adicionados `leftShoulder` e `rightShoulder` para permitir equipamentos independentes futuramente.
+- Tórax, abdômen, pelve, glúteos, pernas, pés, cabeça, velocidades, Shift, controles, combate, HUD e Archer Healer foram preservados. Nenhuma imagem, textura, sprite, biblioteca ou dependência externa foi adicionada.
+- Testes: `node tests/run-all.cjs` executa 33 suítes, incluindo 7.696 combinações de pose dos ombros entre caminhada, corrida, transições e repouso, com verificação de continuidade de ciclo e encaixes.
+
+LIMIAR — BUILD 8.14.9 · MAGIC TANKER · TÓRAX E PEITORAL MASCULINOS
+- Criado nó torácico independente entre abdômen e ombros, com transformação própria dentro da hierarquia do rig.
+- Adicionada amostragem biomecânica do tórax para caminhada, corrida e repouso: respiração, bracing, absorção de impacto, liberação na impulsão e suspensão.
+- O esterno e os lados peitorais recebem ajustes independentes e compensação assimétrica sutil, sincronizados com apoio e balanço.
+- Couraça peitoral organizada em placas esquerda/direita e peça central do esterno, com filetes claviculares e inferiores acompanhando a caixa torácica.
+- Ponto de encaixe `chest` passa a utilizar o osso lógico `chest`, preservando o slot e as definições de equipamento existentes.
+- Ombros, braços, cabeça, abdômen, pelve, glúteos, pernas, pés, velocidades, controles, combate, HUD e Archer Healer foram preservados.
+- Todo o volume foi criado por geometria procedural; nenhuma imagem, textura, sprite, biblioteca ou dependência externa foi adicionada.
+- Testes: `node tests/run-all.cjs` executa 32 suítes, incluindo continuidade torácica em 420 amostras por ciclo, alternância de apoio e estabilização entre caminhada/corrida/repouso.
+
+LIMIAR — BUILD 8.14.8 · MAGIC TANKER · REFINAMENTO DO ABDÔMEN COM REFERÊNCIA DE MOVIMENTO
+
+- Referência RafaxLab analisada como guia de movimento: inclinação do tronco na corrida, oscilação vertical, transição corrida/repouso e cadência sincronizada à distância. A anatomia feminina do clipe não foi copiada; o perfil do Tanker continua masculino.
+- Refinada a transmissão de movimento da pelve para o core e do core para o tórax, com pequena defasagem para evitar aparência de bloco rígido.
+- O abdômen agora distingue impacto, apoio, impulsão e suspensão, com compressão controlada e contrarrotação axial/lateral.
+- As três placas abdominais receberam inclinações e offsets individuais; volumes oblíquos laterais sob a armadura suavizam a ligação com a cintura.
+- Respiração permanece discreta em repouso e reduzida durante a corrida.
+- Nenhuma outra região corporal, controle, velocidade, mecânica, HUD ou classe foi alterada. Nenhuma imagem, textura, sprite ou dependência externa foi adicionada.
+- Testes: `node tests/run-all.cjs` executa 31 suítes, incluindo varredura de poses abdominais e continuidade entre caminhada, corrida, transições e repouso.
+
+LIMIAR — BUILD 8.14.7 · MAGIC TANKER · ABDÔMEN ARTICULADO MASCULINO
+
+- Criado um nó abdominal independente entre a pelve e o tórax, com pivô próprio, flexão frontal, inclinação lateral, contrarrotação axial e pequena compressão vertical.
+- O core responde à carga alternada dos pés e à impulsão, com intensidade diferenciada entre caminhada e corrida; a respiração permanece sutil em repouso e se adapta ao ritmo de movimento.
+- A região abdominal agora possui volume de base e três placas de proteção sobrepostas, com articulação discreta entre segmentos e filetes laterais. A couraça torácica foi reposicionada para liberar a leitura e a movimentação da região abdominal.
+- Criado o encaixe modular `abdomen`, permitindo que futuras peças de equipamento alterem a proteção abdominal sem substituir o personagem.
+- Mantidos o perfil anatômico masculino, a pelve, os glúteos, os pés, as pernas, a caminhada, a corrida com Shift, os controles, combate, HUD e Archer Healer. Nenhuma variação feminina foi implementada nesta etapa.
+- Toda a geometria e animação continuam procedurais, sem imagens, texturas, sprites ou bibliotecas externas.
+- Testes: `node tests/run-all.cjs` executa 31 suítes, incluindo varredura determinística de 3.612 poses do abdômen entre caminhada, corrida, transições e repouso.
+
+LIMIAR — BUILD 8.14.6 · MAGIC TANKER · ANIMAÇÃO MASCULINA DA REGIÃO GLÚTEA
+
+- Criadas duas massas glúteas masculinas independentes, integradas ao volume de tecido da pelve e desenhadas como geometria procedural 3D, sem imagens ou texturas.
+- Cada lado responde à fase real da perna correspondente: compressão sutil na aterrissagem/apoio, ativação progressiva na impulsão e relaxamento durante a recuperação em balanço.
+- A deformação secundária ajusta largura, altura e profundidade do volume em amplitudes pequenas, com deslocamentos e rotações discretos; não há oscilação autônoma nem movimento sexualizado/exagerado.
+- Caminhada e corrida compartilham o mesmo ciclo espacial e a carga de apoio da pelve, com perfil de resposta ligeiramente mais forte na corrida. Ao parar, os volumes retornam à forma neutra.
+- Esta etapa implementa somente o modelo masculino. A variação anatômica e a animação feminina ficam explicitamente reservadas para uma fase futura, sem alterar o personagem atual.
+- Não foram alterados pés, pernas, quadril, tronco, cabeça, braços, capa, armas, controles, velocidades, combate, HUD ou Archer Healer, exceto pela ligação visual da região glútea à pose pélvica existente. Nenhuma imagem, textura, sprite ou dependência externa foi adicionada.
+- Testes: `node tests/run-all.cjs` executa 30 suítes, incluindo 4.812 poses determinísticas (9.624 hemisférios amostrados) de deformação glútea e transição caminhada/corrida/repouso.
+
+LIMIAR — BUILD 8.14.5 · MAGIC TANKER · DINÂMICA PÉLVICA E TRANSFERÊNCIA DE PESO
+
+- Criado um nó de animação independente para a pelve, com deslocamento lateral sobre a perna de apoio, inclinação lateral controlada, rotação axial e pequenos ajustes verticais/sagitais.
+- A carga esquerda/direita é estimada a partir das fases reais de apoio dos pés; a troca de lado é suavizada ao longo da passada, sem oscilação temporal independente.
+- Os pontos de articulação das coxas recebem a mesma transformação da pelve, mantendo a continuidade entre quadril, coxas e cintura.
+- Cinturão e malha da pelve acompanham o nó pélvico; tronco e capa seguem a hierarquia corporal, enquanto o tórax aplica uma contrarrotação axial sutil para evitar aparência rígida.
+- Caminhada e corrida possuem amplitudes diferentes; o blend de movimento devolve a pelve gradualmente à pose neutra quando o personagem para.
+- Não foram alterados velocidade, controles, ciclo dos pés, equipamentos, combate, HUD, Archer Healer ou outras mecânicas. Nenhuma imagem, textura, sprite ou dependência externa foi adicionada.
+- Testes: `node tests/run-all.cjs` executa 29 suítes, incluindo 2.412 amostras determinísticas de apoio, movimento, caminhada/corrida e blend pélvico.
+
+LIMIAR — BUILD 8.14.4 · MAGIC TANKER · PÉS ARTICULADOS E CICLO BIOMECÂNICO
+
+- Pés separados em retropé, arco do mediopé e antepé, com sola em duas zonas e biqueira articulada na junta dos dedos.
+- Caminhada: heel-strike com ponta elevada, descida progressiva até a sola plana, transferência de carga e impulsão final pelos dedos.
+- Corrida: contato mais centrado no mediopé, apoio curto, recolhimento dos dedos no balanço e impulsão mais forte.
+- Curvas cúbicas Hermite mantêm continuidade de ângulo e velocidade entre apoio, balanço e novo contato, reduzindo as pausas robóticas entre poses.
+- A altura do tornozelo é calculada a partir do rocker da sola e da flexão dos dedos para preservar o contato com o chão durante a rotação.
+- Incluídos pequenos movimentos de pronação/supinação e toe-out, espelhados por pé, sem alterar tronco, cabeça, braços, capa, armas ou a movimentação geral.
+- Caminhada e corrida continuam sincronizadas com a distância efetivamente percorrida; velocidade normal e Shift permanecem inalterados.
+- Nenhuma imagem, textura, sprite, biblioteca ou dependência externa foi adicionada.
+- Testes: `node tests/run-all.cjs` executa 28 suítes, incluindo varredura determinística de 202 amostras de fase dos pés.
+
+LIMIAR — BUILD 8.14.3 · MAGIC TANKER · CORRIDA COM INCLINAÇÃO E CICLO BIOMECÂNICO
+
+- A corrida agora inclina o grupo superior para a frente a partir do quadril (até aproximadamente 11,7°), com transição suave pelo modificador Shift.
+- A cabeça compensa parte da inclinação para manter o olhar mais estável; o tronco recebe balanço lateral sutil conforme a transferência de peso.
+- Pernas ganharam maior flexão do joelho na fase de recuperação, recolhimento do calcanhar e elevação adicional durante a suspensão.
+- Pernas, balanço dos braços, capa e elevação do corpo agora usam a mesma fase calculada pela distância realmente percorrida, evitando dessincronização.
+- A fase curta em que os dois pés estão no ar gera uma pequena elevação do centro de massa, sem exagerar o salto.
+- Caminhada normal preservada sem inclinação de corrida. Velocidades, controles, combate, HUD e Archer Healer não foram alterados.
+- Renderização continua procedural em WebGL/Canvas, sem imagens, sprites, texturas externas ou bibliotecas de terceiros.
+
+LIMIAR — BUILD 8.14.2 · MAGIC TANKER · CAMINHADA MAIS LENTA E CORRIDA COM SHIFT
+
+- Reduzida a velocidade normal de deslocamento do Magic Tanker de 3,55 para 2,75 unidades/s, dando mais peso e controle à caminhada.
+- Shift pressionado ativa corrida a 4,85 unidades/s; soltar Shift retorna à caminhada, inclusive no meio de uma ordem de movimento.
+- O modificador vale para movimento por rota/clique, caminhada contínua com botão direito e aproximação automática em combate do Magic Tanker. Archer Healer mantém sua velocidade anterior.
+- Criado um ciclo de corrida distinto nas pernas: apoio mais curto, passada mais longa, elevação maior dos pés, inclinação da bota e flexão adicional dos joelhos.
+- Caminhada e corrida fazem transição gradual em vez de trocar a pose de uma vez. A fase é calculada pela distância percorrida e usa o mesmo comprimento de ciclo do renderizador.
+- O estado de Shift é liberado em keyup, perda de foco, aba oculta ou reinício do mundo para evitar corrida travada.
+- O trabalho permanece restrito à locomoção e às pernas do Magic Tanker; tronco, cabeça, braços, capa, arma, Archer Healer, HUD e combate não foram remodelados.
+- Sem imagens, texturas, sprites, bibliotecas ou dependências externas.
+- Testes: `node tests/run-all.cjs` executa 28 suítes.
+
+LIMIAR — BUILD 8.14.1 · MAGIC TANKER · PERNAS E CICLO DE CAMINHADA
+
+- A caminhada das pernas agora é dirigida pela distância realmente percorrida após colisões, não por um relógio fixo; a cadência acompanha caminhada lenta, velocidade normal e dash.
+- Cada perna usa fases separadas de apoio, saída do solo, balanço e aterrissagem, com alternância de 180° entre os pés.
+- A passada aumenta ou diminui conforme a velocidade medida no mundo, mantendo o ritmo independente da taxa de quadros.
+- Adicionada transição suave entre caminhada e repouso, evitando travamento instantâneo ao interromper o movimento.
+- Refinados volumes das coxas, articulações dos joelhos, placas das caneleiras, filetes metálicos e botas com sola, biqueira e inclinação articulada.
+- Os encaixes `leftLeg`, `rightLeg`, `leftFoot` e `rightFoot` continuam separados para a futura substituição visual dos equipamentos.
+- O escopo desta etapa ficou restrito à geometria/animação das pernas e à entrega de velocidade/fase de caminhada para o renderizador; o desenho do torso, cabeça, braços, capa, arma, HUD e combate permanece como estava.
+- Sem imagens, texturas, sprites, bibliotecas ou dependências externas.
+- Testes: `node tests/run-all.cjs` executa 27 suítes, incluindo testes novos de apoio, balanço, alternância, velocidade e distância real.
+
+LIMIAR — BUILD 8.14.0 · MAGIC TANKER 3D PROCEDURAL · CABEÇA 2.5D
+
+- Criado `magic-tanker-3d.js`: renderização WebGL independente para o Magic Tanker, com malhas 3D procedurais, iluminação direcional e composição no Canvas do mundo.
+- O corpo-base passa a ter segmentos articulados, ombreiras, couraça, braços, pernas, botas, capa e arma como partes geométricas separadas.
+- A cabeça foi organizada em camadas 2.5D: crânio volumétrico, capuz aberto, face, olhos, sobrancelhas, nariz, boca e ornamentos independentes.
+- Criados pontos de encaixe nomeados para cabeça, tronco, ombros, braços, mãos, cintura, pernas, pés, costas e armas, preparando a futura troca visual dos equipamentos.
+- O modelo 3D entra na ordenação de profundidade do cenário; objetos e criaturas continuam podendo passar à frente ou atrás do herói.
+- O desenho procedural anterior foi preservado como fallback automático quando WebGL não está disponível ou falha. Archer Healer, HUD, combate, movimentação, controles e persistência não foram alterados.
+- Nenhuma imagem, textura, sprite, biblioteca ou dependência externa foi adicionada.
+- Testes: `node tests/run-all.cjs` executa 26 suítes.
+
+LIMIAR — BUILD 8.13.0 · R CORRIGIDO · SEM FOG OF WAR · MOUSE CAPTURADO
+
+- Corrigido o Campo de Estase (R): o local de aterrissagem considera terreno e obstáculos fixos, sem rejeitar posições por estarem cercadas de inimigos. O salto é concluído antes da animação de área, do dano e do stun. Se não houver ponto válido, foco e recarga são devolvidos.
+- Removido o Fog of War do runtime, do minimapa e da persistência. O mapa e as criaturas permanecem visíveis; o ciclo de dia/noite continua apenas como iluminação atmosférica. Dados antigos de exploração de fog são descartados na migração.
+- Adicionado Pointer Lock: o primeiro clique no cenário prende o cursor ao jogo; Esc libera o cursor e um segundo Esc abre a pausa. O cursor virtual fica limitado ao canvas e mantém os controles da HUD acessíveis. A captura também é liberada ao perder foco ou ocultar a aba.
+- O clique virtual na HUD só é disparado se a soltura ocorrer sobre o mesmo controle pressionado; arrastar para fora não ativa botões por engano.
+- Ataque básico das duas classes: recarga de 0,2 s e alcance 37% maior que o alcance reduzido da build anterior.
+- Revisão dos caminhos de mouse com Pointer Lock, movimento contínuo, arraste da câmera, mira e confirmação por botão esquerdo.
+- Sem imagens, sprites, fontes externas ou dependências novas.
+- Testes: `node tests/run-all.cjs` executa 25 suítes.
+
+LIMIAR — BUILD 8.12.0 · FOG DINÂMICO · CICLO DIA/NOITE · CÂMERA ARRASTÁVEL
+- Arraste esquerdo agora distingue gesto de pan de clique: movimento acima de 4 px desloca a câmera, clique curto continua selecionando/iniciando interação. Funciona ao começar sobre terreno, criatura ou objeto; botão do meio e Alt+esquerdo continuam disponíveis.
+- A câmera captura o ponteiro, aceita movimento fora da área inicial e encerra com segurança em pointerup, pointercancel ou perda de captura. O cursor indica grab/grabbing e o Y continua alternando câmera livre/presa.
+- Índice de bloqueadores do Fog of War agora invalida também quando props são alteradas no mesmo array; amostragem de linha de visão mais densa, sem custo de refazer a lista de obstáculos a cada raio.
+- Fog de áreas exploradas fica mais suave durante o dia e gradualmente mais escuro à noite; o raio continua chegando a 4x ao meio-dia e diminuindo no entardecer.
+- Canvas reinicia estado completo por quadro; o ciclo de renderização limpa transformações, recortes e composição antes de desenhar, evitando rastros junto aos limites do mapa.
+- E/R do Magic Tanker, cooldown de ataque básico 0,1 s, Campo de Estase com salto, Espaço para interagir e prévia de magia ocultada durante caminhada RMB permanecem integrados.
+- Fog of War recalculado com linha de visão mais robusta, memória por mapa e raio variável pelo horário: até 4x durante o dia, reduzindo suavemente no entardecer até o campo noturno.
+- Ciclo de 24 minutos por dia do jogo, iniciando às 09:00; iluminação quente no entardecer e tonalidade azulada noturna. O horário aparece junto ao título do minimapa.
+- Câmera livre pode ser arrastada com o botão esquerdo em qualquer ponto após 4 px, botão do meio ou Alt+esquerdo; clique curto continua selecionando/interagindo. O pan captura o ponteiro até soltura e o movimento pelas bordas permanece disponível. Y alterna câmera livre/presa.
+- Canvas é limpo e normalizado integralmente antes de cada quadro, evitando rastros de quadros antigos ao caminhar ou mover a câmera perto das bordas do mapa. Os 16 perfis incluem duas animações rápidas de ataque básico.
+- Ataque básico tem recarga efetiva de 0,1 s, com perfis rápidos separados e marcadores de contato/liberação antes do próximo golpe. Magic Tanker E é Sifão Arcano e R Campo de Estase, com alcance reduzido, salto até um ponto seguro no centro selecionado e atordoamento em área.
+- Espaço passa a interagir; dash removido. Ao usar o botão direito para caminhar, a mira e a prévia da magia preparada são canceladas para não obstruir a visão.
+- Interface de controle atualizada para os novos atalhos e modos de câmera. Sem imagens, sprites ou dependências externas.
+- Execute `node tests/run-all.cjs` para validar as suítes automatizadas.
+
+LIMIAR — BUILD 8.11.0 · MIRA LMB · FOG REFINADO · CÂMERA LIVRE
+- Confirmada a prioridade de mouse: botão direito é exclusivamente caminhada, inclusive com A/Q/W/E/R preparados; botão esquerdo executa a ação preparada.
+- Botão do meio arrasta a câmera no modo livre; Y alterna câmera livre (padrão) e câmera presa ao herói.
+- Zoom limitado para uma faixa curta (1,00–1,36), com passo suave de 6% por scroll; o zoom inicial foi elevado para 1,16.
+- Fog of War refinado com raio de visão reduzido para 6,8 células, memória persistente das regiões exploradas e bloqueio por obstáculos.
+- Painel de pausa atualizado para explicar a câmera livre, o arraste e o atalho Y.
+- Mantidos somente desenhos procedurais; nenhum arquivo de imagem foi adicionado.
+- Execute `node tests/run-all.cjs` para validar a build.
+
+LIMIAR — BUILD 8.10.0 · ATAQUE LMB · CÂMERA LIVRE · FOG OF WAR
+- Corrigido o roteamento do mouse: botão direito é exclusivamente caminhada; botão esquerdo confirma ataque básico A e magias preparadas, além de seleção/interação quando nada está preparado.
+- Preparar A/Q/W/E/R não interrompe uma ordem de caminhada; ao confirmar a ação com o botão esquerdo, a caminhada, rota ou dash é interrompida antes da execução.
+- Adicionado arraste de câmera pelo botão do meio no modo livre, com captura do ponteiro, limites de pan e salvamento do enquadramento.
+- Câmera livre é o padrão. Y alterna entre visão livre e câmera suavemente presa ao herói.
+- Zoom inicial elevado levemente (1,12), scroll com passo menor e limites estreitos (0,90–1,42) para uma escala mais imersiva.
+- Adicionado Fog of War por mapa, com raio de visão ao redor do herói, linha de visão bloqueada por obstáculos, memória persistente de áreas exploradas e áreas desconhecidas quase ocultas.
+- Inimigos e objetos fora do campo de visão deixam de ser desenhados; o minimapa também respeita áreas visíveis/exploradas.
+- Visuais produzidos exclusivamente por Canvas/CSS/JavaScript; nenhum arquivo de imagem foi adicionado.
+- Execute `node tests/run-all.cjs` para validar a build.
+
+LIMIAR — O MUNDO ALÉM DOS PORTAIS
+BUILD 8.9.0 — ATAQUE CONFIRMADO POR RMB · ALCANCE REDUZIDO · HUD DE RECURSOS OVAL
+- Alcance do ataque básico reduzido em 64% para as duas classes. Magic Tanker teve reduzidos tanto o alcance de referência como o raio efetivo do cleave; Archer Healer teve reduzido o alcance do projétil básico.
+- O ataque básico agora segue o fluxo de mira manual: A prepara, a trajetória/setor aparece em tempo real e o botão direito confirma. Não exige alvo ativo e não possui repetição automática.
+- O botão direito mantém a função de caminhar quando não existe ataque básico preparado; durante a mira básica, ele confirma o ataque em vez de movimentar.
+- Ataques básicos e a preparação/execução de magias cancelam imediatamente a caminhada em curso, ordens de rota, aproximação automática e dash.
+- Barras flutuantes sobre o personagem ficaram menores e proporcionais, ovais, sem rótulos ou números. Vida usa verde/amarelo/vermelho/preto conforme o percentual; mana usa azul.
+- Barras ovais de vida e mana foram adicionadas entre a barra de habilidades e a experiência, com valor atual/máximo centralizado. A vida mantém a coloração por percentual; mana permanece azul.
+- Texto e trilho de experiência foram ampliados para melhor leitura; atualização das barras de recursos acompanha regeneração e dano em tempo real.
+- Nenhuma imagem, sprite ou dependência externa foi adicionada.
+- Execute `node tests/run-all.cjs` para rodar as suítes automatizadas da build.
+
+LIMIAR — BUILD 8.8.1 · LOCOMOÇÃO SEM HIT-STOP · TRAJETÓRIA MAIS LEGÍVEL · HUD ESTILO TIBIA
+- O hit-stop congela inimigos, projéteis, efeitos e cronômetros de combate, mas mantém a caminhada do herói e o acompanhamento da câmera.
+- A linha de mira do ataque básico do Archer Healer ganhou contorno de alto contraste, núcleo dourado, brilho e ponta de direção.
+- O trilho translúcido do HUD permite diferenciar o preenchimento preto da vida/mana em estado crítico sem adicionar um painel opaco.
+- A barra de XP é posicionada imediatamente abaixo das habilidades no rodapé, também em telas menores.
+- Nenhum arquivo de imagem ou dependência externa foi adicionado.
+
+LIMIAR — BUILD 8.8.0 · LOCOMOÇÃO DURANTE AÇÃO · TRAJETÓRIA VISÍVEL · HUD ESTILO TIBIA
+- Ataques básicos e conjurações são movement-independent por padrão; a locomoção por clique continua durante a timeline ofensiva, sem cancelar rota nem caminhada contínua. A Égide de Mana permanece explicitamente enraizada.
+- A prévia do ataque básico agora desenha um setor de alcance para o Magic Tanker e uma linha de mira até o alcance do Archer Healer.
+- O rastro de flechas ficou mais longo, brilhante e contrastado, com ponta e penas orientadas pela direção real do projétil.
+- HUD sobre o herói foi simplificado para nome + barras transparentes de VIDA e MANA com quatro faixas de cor (verde, amarelo, vermelho e preto).
+- XP foi removida do HUD sobre o personagem e posicionada no rodapé, abaixo dos ícones de ataque e habilidades.
+- Fallback legado “Viajante” migra para o nome já digitado na criação, quando guardado, ou “Jogador”.
+- Nenhuma imagem, sprite ou dependência externa foi adicionada.
+- `node tests/run-all.cjs` executa 21 suítes automatizadas.
+
+LIMIAR — BUILD 8.7.0 · MIRA LIVRE · CONTROLE POR CURSOR · CÂMERA FIXA
+
+CONTROLES, MIRA E NAVEGAÇÃO — BUILD 8.7.0
+- Corrigida a conversão de coordenadas do ponteiro para respeitar o retângulo real do Canvas, sua resolução lógica, redimensionamento, escala CSS e zoom.
+- Botão direito mantido pressionado atualiza continuamente o destino de navegação conforme a posição do cursor; ao soltar, o herói conclui a última rota calculada.
+- Ataque básico A é direcional pelo cursor e não exige alvo ativo; segurar A repete o ataque respeitando a cadência.
+- Q/W/E/R preparam habilidades sem smartcast; prévias direcionais e de área são desenhadas antes do lançamento, confirmado pelo botão esquerdo.
+- Magic Tanker W alterna a Égide de Mana: o dano recebido consome mana antes da vida e bloqueia a movimentação enquanto ativa.
+- Magic Tanker E, Campo de Estase, é um atordoamento em área com prévia e confirmação manual do local.
+- Espaço executa dash; teclas WASD/setas e Shift ficam desabilitadas na exploração. Poção e éter usam 1 e 2.
+- Scroll altera o zoom; a câmera permanece fixa em 0 graus. O mecanismo de rotação permanece disponível apenas para futura ativação programática em lutas especiais.
+- Criado `aiming.js` para cálculo vetorial de direção, alcance, cones e interseções de projéteis.
+- Testes ampliados para projeção reversível, normalização do cursor, redimensionamento, múltiplas resoluções/zoom, caminhada contínua, mira livre e atalhos.
+- Nenhuma imagem, sprite ou dependência externa foi adicionada.
+- `node tests/run-all.cjs` executa 20 suítes automatizadas.
+
+LIMIAR — BUILD 8.6.0 · HUD REFINADO · MAGIAS EM ÍCONES · MENU DE ENGRENAGEM
+
+INTERFACE E CONTROLES — BUILD 8.6.0
+- Removida a marca LIMIAR do HUD durante a exploração; a identidade permanece nas telas de início e menus externos ao mundo.
+- Status de nome, nível, vigor, foco e experiência são desenhados proceduralmente sobre o herói, acompanhando sua posição no mapa.
+- Removida a faixa persistente de dicas. Uma engrenagem no canto superior direito abre menu, ações e controles.
+- Minimap movido para o canto superior direito, abaixo da engrenagem.
+- Barra de habilidades redesenhada como ícones vetoriais SVG inline; Q/W/E/R aparecem como teclas. Nomes, descrições, dano, alcance, área, custo e recarga são mostrados somente em tooltip no hover/foco.
+- Espaço permanece como ataque básico. Barra de consumíveis reduzida e ancorada no canto inferior esquerdo.
+- Botão direito no terreno sempre emite ordem de caminhada. O destino recebe um breve anel procedural; a rota não exibe pontos nem linhas.
+- Botão esquerdo seleciona criaturas, interage com alvos do mundo ou confirma a área de uma magia preparada. Magias que exigem alvo podem ser preparadas na barra e então apontadas com o botão esquerdo.
+- Clique direito sobre uma criatura também emite ordem de aproximação, sem atacar automaticamente. O ataque básico fica reservado ao Espaço.
+- Movimentação A*, prioridade do WASD, compatibilidade de salvamentos e as duas classes foram preservadas.
+- Ícones e elementos de interface são feitos por SVG inline, CSS e Canvas; não foram adicionadas imagens, sprites ou dependências externas.
+- `node tests/run-all.cjs` executa 19 suítes automatizadas.
+
+LIMIAR — BUILD 8.5.0 · DUAS CLASSES · HABILIDADES QWER · CAMINHADA SEM MARCADORES
+- A seleção de personagem agora oferece exatamente duas classes: Magic Tanker (tanque com magia) e Archer Healer (DPS à distância com suporte).
+- Magic Tanker recebeu quatro habilidades: Q Impacto Arcano, W Barreira Mística, E Onda Gravitacional e R Sifão Arcano. A classe possui redução passiva de dano, maior vigor e regeneração de foco própria.
+- Archer Healer recebeu quatro habilidades: Q Disparo Rápido, W Flecha Perfurante, E Chuva de Flechas e R Pulso Restaurador. A classe tem perfil de DPS e bônus de 15% na cura; em jogo solo, a cura atual restaura o próprio herói.
+- As quatro habilidades usam atalhos Q/W/E/R na exploração, barra de ações, ficha e combate por turnos.
+- Como W também é a tecla de movimento, seu uso é contextual: com alvo selecionado ou combate ativo lança a habilidade W; sem alvo/combate move o personagem. Shift+W força movimento para frente mesmo durante o combate; setas seguem disponíveis.
+- E agora é habilidade; Enter é a tecla de interação. Q/R deixam de girar a câmera e os controles de rotação ficam nos botões da interface.
+- Removidos o caminho pontilhado, os pontos e o marcador do destino ao caminhar por clique. A rota A* continua sendo calculada e seguida sem qualquer feedback de destino.
+- Salvamentos antigos continuam compatíveis: guerreiro/mago são normalizados para Magic Tanker e arqueiro para Archer Healer; os demais dados do personagem são preservados proporcionalmente durante a migração.
+- Atualizados retratos, emblemas, cores, barra de habilidades, ficha, controles de pausa, descrição, documentação e testes automatizados.
+- Adicionados testes para as duas classes, as oito habilidades, integração do bônus de cura, teclas QWER, prioridade contextual de W e ausência de indicadores de rota.
+- Nenhuma imagem, sprite, SVG, arquivo de mídia ou dependência externa foi adicionado.
+
+LIMIAR — BUILD 8.4.0 · CICLO 03 / ETAPA 04 — CONTROLE HÍBRIDO E NAVEGAÇÃO
+- Adicionado `navigation.js` como núcleo independente de projeção isométrica, A* e suavização de rotas.
+- WASD/setas mantêm o movimento manual; clique no terreno cria uma ordem de caminhada orientada por rota.
+- Clique esquerdo em criaturas seleciona o alvo. Clique direito seleciona, inicia o encontro e solicita ataque básico com aproximação automática quando necessário.
+- Espaço permanece como comando de ataque básico mantido, respeitando a cadência e a lógica de combos de cada classe.
+- WASD/setas têm prioridade sobre rotas por clique e aproximação automática; esquiva cancela a ordem ativa.
+- Coordenadas de clique são convertidas corretamente entre tela e mundo em todas as rotações da câmera; a ordem permanece ancorada no mundo durante o giro.
+- A* respeita terreno bloqueado, colisões estáticas e a presença de criaturas; movimentos diagonais não cortam cantos bloqueados.
+- IA do Brotling e herói reutilizam o mesmo algoritmo A*, com filtros de caminhada distintos.
+- Caminho e destino recebem feedback procedural em Canvas; nenhum recurso de imagem foi adicionado.
+- Atualizados os controles do HUD, menu de pausa e documentação.
+- Adicionadas duas suítes automatizadas de navegação; todas as 18 suítes passaram em `node tests/run-all.cjs`.
+- Ordens de movimento são transitórias e não modificam o formato dos salvamentos anteriores.
+- Nenhuma imagem, sprite, arquivo visual ou dependência externa foi incluída.
+
+LIMIAR — BUILD 8.3.2 · CICLO 02 / ETAPA 03 — ANIMAÇÕES COMPLETAS DE ATAQUE
+- Consolidado `attack-animations.js` com 14 perfis e quatro fases: preparação, execução, follow-through e recuperação.
+- Adicionados perfis próprios para Corte Lateral (`warrior-cleave`), Ruptura de Guarda (`warrior-rupture`), Flecha Perfurante (`archer-piercing`), Olho da Tempestade (`archer-deadeye`) e Chama Astral (`mage-flame`).
+- `skills.js` agora declara `animationProfile` nas 12 habilidades e nos três ataques básicos; `world.js` encaminha esse perfil para o animador durante a execução real.
+- Guerreiro usa três variações de combo básico, arco de corte amplo e golpe descendente com pulso de impacto no solo; Arqueiro recebe tensão de arco, mira concentrada e diferentes tempos de liberação; Mago recebe foco arcano e carga flamejante com paleta própria.
+- O tronco superior agora inclina independentemente do apoio das pernas; a direção do golpe permanece estável até o fim da fase ofensiva e volta a acompanhar o jogador durante a recuperação.
+- Dano corpo a corpo, áreas, cura e guarda respeitam os marcadores de contato; flechas e orbes são criados no marcador de liberação. O dano dos projéteis continua ocorrendo somente no impacto físico do projétil com o alvo.
+- A animação visual e os efeitos de contato usam a direção capturada no início do golpe; perfis inválidos usam fallback seguro por classe.
+- Adicionados testes para 14 perfis, duração/fases, pose individual, timing, integração com habilidades, contato único, liberação de projéteis e fallback seguro.
+- As 16 suítes automatizadas passaram. A validação visual interativa de navegador não foi concluída nesta rodada; não é reportada como aprovada.
+- Nenhuma imagem, sprite, áudio externo ou dependência visual remota foi incluída.
+
+LIMIAR — BUILD 8.3.1 · CICLO 02 / ETAPA 02 — REAÇÕES FÍSICAS DOS INIMIGOS
+- Criado `enemy-reactions.js` para classificar e atualizar reações sem misturar lógica de impacto com IA e desenho.
+- Tipos: contração leve, impacto pesado, cambaleio (stagger) e dano periódico sutil.
+- A força e duração escalam com o dano relativo, criticidade e peso do golpe. Regentes recebem respostas menores e resistem a interrupções comuns.
+- O vetor de impacto é calculado a partir da origem do golpe e convertido para o espaço visual da câmera; a posição de colisão permanece inalterada nesta etapa.
+- Reações com lock suspendem temporariamente o comportamento do inimigo. Impactos fortes cancelam wind-up comum e colocam o alvo em recuperação.
+- O Brotling recebe uma resposta própria no rig vegetal: recuo do tronco, compressão, braços cedendo, coroa de folhas dobrando e oscilação durante stagger. Removido o estado visual legado `hit` que competia com a nova reação.
+- As outras espécies aplicam inclinação, compressão e recuo visual no eixo local de orientação; o nível de detalhe completo é forçado enquanto a reação está ativa.
+- Morte recebeu animação procedural de colapso com estilos por família e duração de 0,86 s; o estado morto é removido apenas ao final da animação.
+- Dano periódico gera apenas uma reação visual sutil sem congelar ou interromper a IA.
+- Os novos campos são armazenados junto do snapshot por mapa e entidades mortas de salvamentos antigos migram para a animação nova.
+- Adicionados `enemy-reactions.test.cjs` e `enemy-reactions-integration.test.cjs`; o conjunto completo passou em 14 suítes automatizadas.
+- Nenhuma imagem, sprite ou recurso visual externo foi incluído.
+
+LIMIAR — BUILD 8.3.0 · CICLO 02 / ETAPA 01 — HIT-STOP
+
+- Criado `hit-stop.js` para coordenar pequenas pausas globais de simulação no contato dos golpes.
+- Perfis distintos para impactos leves, projéteis, magia, área, corpo a corpo, golpes pesados e dano recebido.
+- Críticos, finalizações, one-hit kills e golpes contra regentes aumentam a intensidade, limitados a 115 ms.
+- Impactos em área usam o maior pedido do frame, sem somar pausas por alvo.
+- Durante o hit-stop, o Canvas continua renderizando, mas o mundo, os inimigos, projéteis, partículas, efeitos, cooldowns e relógio de simulação permanecem congelados.
+- Queimadura/dano periódico e esquiva perfeita não provocam hit-stop.
+- A pausa audiovisual é suspensa junto dos menus, diálogos, perda de foco e troca de tela.
+- Snapshots não persistem uma janela de hit-stop; recarregar o jogo não deixa o mundo preso.
+- Adicionadas duas suítes automatizadas: perfis/relógio/persistência e integração de hit-stop com o motor e catálogo de habilidades.
+- Nenhuma imagem, sprite, recurso remoto ou dependência externa adicionada.
+
+LIMIAR — BUILD 8.2.5 · ESTABILIZAÇÃO 06 — UNIFICAÇÃO DAS HABILIDADES
+- Criado `skills.js` como fonte única de verdade para as 12 habilidades de classe e três ataques básicos.
+- Ficha de personagem, HUD, atalhos, custos, recargas e motor de combate agora consomem as mesmas definições.
+- Removida a tabela duplicada de habilidades de ação que ficava dentro de `world.js`.
+- Removidas as listas duplicadas de IDs de habilidade das classes; perfis e adaptadores legados são derivados do catálogo.
+- Cada habilidade declara nome, dica, descrição, slot, classe, custo, recarga, tipo, alcance, multiplicador e parâmetros específicos de execução.
+- Corte Lateral recebeu o arco de cleave real, com raio, ângulo, limite de alvos e dano secundário vindos do catálogo.
+- Ruptura de Guarda transfere seu efeito de fratura pela lista genérica de efeitos on-hit; Chama Astral transfere Queimadura da mesma forma.
+- Flecha Perfurante usa penetração numérica de armadura, e não mais um simples sinalizador booleano. 55% de penetração aplica 12,15% de mitigação sobre a base de 27%.
+- Chuva de Flechas e Nova Etérea aplicam e desenham o dano na área ao redor do alvo selecionado. Impacto Sísmico permanece centrado no jogador e não exige alvo.
+- Postura de Ferro usa a redução declarada no catálogo (52%) durante os 4,2 segundos da habilidade.
+- Ataques básicos agora têm alcance, cadência, projétil e sequência de combos definidos junto das habilidades.
+- Camada de compatibilidade do renderer de batalha antigo é projetada automaticamente do catálogo, sem uma segunda fonte manual.
+- Adicionados testes de catálogo e integração dinâmica; `node tests/run-all.cjs` executa 10 suítes.
+- Nenhuma imagem, sprite, fonte externa ou dependência remota foi adicionada.
+
+LIMIAR — BUILD 8.2.4 · ESTABILIZAÇÃO 05 — SISTEMA DE PAUSA E DIÁLOGOS
+
+- Adicionado menu de pausa acessível por Esc e pelo botão do HUD durante a exploração.
+- Menu principal permite retomar a jornada, abrir Personagem/Bestiário/Oficina, salvar manualmente, voltar ao Castelo, abrir Configurações e consultar Controles.
+- Submenus de Configurações e Controles têm retorno por Esc e por botão; Esc no menu principal retoma a simulação.
+- Configurações incluem áudio, tremor de impacto e tela cheia; preferência de tremor é persistida no estado do jogador.
+- Diálogos e pausa usam `role=dialog`, `aria-modal`, rótulos acessíveis e foco inicial previsível.
+- Tab/Shift+Tab permanecem dentro do overlay; setas e WASD navegam espacialmente; Enter/Espaço ativam os controles.
+- Ao abrir um overlay, entradas de movimento/ataque são limpas e o loop do mundo congela IA, projéteis, partículas, efeitos, cooldowns e animações.
+- Perda de foco da janela ou aba oculta também suspende a simulação; o relógio é retomado sem simular o período de ausência.
+- O foco retorna ao controle de origem quando ainda está conectado; `body`/`documentElement` não são aceitos como destinos de foco.
+- Ajustado o retorno de foco de diálogos genéricos e removido um listener duplicado de Enter na criação do personagem.
+- Corrigido um helper de seleção múltipla ausente (`$$`) que interrompia a atualização do HUD no início do loop de exploração; a falha foi detectada durante a validação real em Chromium.
+- Navegação espacial dos overlays passou a penalizar diagonais com mais força, evitando que setas laterais escolham um botão largo de outra linha em vez da opção alinhada.
+- Adicionados testes de regressão para pausa, diálogos, navegação, bloqueio de entrada, preferências e suspensão ao perder foco; oito suítes passam em `node tests/run-all.cjs`.
+- Fluxo interativo validado em Chromium: Esc, setas, Enter/Espaço, configurações, controles, Tab/Shift+Tab, diálogos, pausa por blur/foco e retorno à ficha preservando mapa/posição; zero exceções em runtime.
+- Mantida a versão de salvamento v7: a etapa não altera o formato persistido, além de aproveitar a preferência `screenShake` existente.
+- Nenhuma imagem, sprite, biblioteca visual ou requisição externa foi adicionada.
+
+LIMIAR — BUILD 8.2.2 · ESTABILIZAÇÃO 03 — CONSUMÍVEIS EM TEMPO REAL
+
+- Criado `consumables.js`, módulo isolado e testável para iniciar, atualizar, interromper e concluir o uso de itens.
+- Poção de Âmbar: canalização de 0,82 s, restaura até 45% do vigor máximo e entra em recarga por 8 s.
+- Éter Condensado: canalização de 0,72 s, restaura até 45% do foco máximo e entra em recarga independente por 6 s.
+- Receber dano durante o uso interrompe a ação, preserva a unidade do inventário e aplica uma recarga curta de interrupção (1,35 s para poção; 1,1 s para éter).
+- O item só é debitado do inventário ao concluir a canalização; conclusão salva o estado e atualiza o HUD superior e os slots rápidos.
+- Adicionados slots rápidos no HUD com quantidades, progresso de uso, recarga, estados de indisponibilidade e botões acessíveis.
+- Atalhos: P usa Poção; V usa Éter. E permanece livre para interagir com o mundo.
+- Personagem ergue um frasco procedural e exibe um arco de progresso durante a canalização; cura/foco gera números flutuantes e partículas procedurais.
+- Movimento permanece disponível durante o uso; ataques e habilidades ficam bloqueados até concluir ou interromper. Receber dano cancela a canalização.
+- Adicionados testes puros para estoque, início, progressão, interrupção, cura, foco e cooldowns, além de testes de integração do HUD, teclado e loop do mundo.
+- Nenhuma imagem, sprite ou dependência visual externa foi adicionada.
+
+LIMIAR — BUILD 8.2.1 · ESTABILIZAÇÃO 02 — EFEITOS DE ESTADO
+
+- Criado `status-effects.js`, módulo central e sem dependências externas para aplicação, atualização, expiração e migração dos estados.
+- Queimadura agora pulsa a cada 1,1 s por até 6,2 s; reaplicações acumulam até três cargas e renovam a duração sem atrasar o próximo pulso.
+- Dano de queimadura escala com o ataque do herói e a vida máxima do inimigo; regentes recebem 62% desse dano.
+- Quebra de Armadura dura 6 s e reduz em 35% a defesa efetiva; regentes resistem parcialmente e recebem redução de 24%.
+- Reaplicar Quebra de Armadura renova a duração sem acumular a redução.
+- Chama Astral aplica Queimadura no impacto; Ruptura de Guarda aplica Quebra de Armadura no contato.
+- Dano periódico conta no medidor de dano/DPS, gera números e partículas próprias e pode finalizar inimigos pelo fluxo regular de recompensa.
+- Indicadores de fogo e armadura partida são desenhados proceduralmente no mundo, inclusive sobre o Brotling.
+- Estados antigos no formato singular `actionStatus` são migrados para `actionStatuses`.
+- Normalização e atualização usam arrays/objetos in-place e resultado vazio compartilhado para reduzir alocações em hordas.
+- Adicionados testes puros e testes de integração em `tests/status-effects.test.cjs` e `tests/status-integration.test.cjs`.
+- Sem imagens, sprites, bibliotecas ou recursos visuais externos.
+
+
+LIMIAR — BUILD 8.2 · ESTABILIZAÇÃO 01 — IA DOS REGENTES
+
+- Corrigido um defeito crítico na IA genérica: inimigos sem `packIndex` podiam produzir temporizadores `NaN` e permanecer presos na preparação do ataque.
+- Regentes agora recebem um índice de formação solo ao serem criados.
+- A IA também normaliza `packIndex`, `attackTimer` e `attackCooldown` antes de utilizá-los, protegendo entidades especiais e inimigos restaurados de salvamentos antigos.
+- Adicionado teste automatizado de regressão sem dependências externas em `tests/boss-ai.test.cjs`.
+- Teste confirma que um regente sem `packIndex` inicia o windup, executa o ataque, entra em recuperação e consegue repetir o ciclo.
+- Nenhuma outra mecânica, habilidade, interface ou conteúdo foi alterado nesta etapa.
+- Nenhuma imagem, sprite ou dependência visual externa foi adicionada.
+
+
+LIMIAR — BUILD 8.1 · FEEDBACK DE COMBATE
+
+- Números flutuantes redesenhados com maior escala, contraste, contorno, brilho e animação de entrada/saída.
+- Hierarquia visual para dano normal, acerto crítico, finalização, cura, dano recebido, bloqueio e esquiva perfeita.
+- Valores longos passam a usar agrupamento de milhares pt-BR.
+- Layout de números calcula colisões no espaço de tela, importante para alvos próximos em mapas isométricos e hordas.
+- Sobrecarga visual extrema suprime somente alguns textos de baixa prioridade; críticos, finalizações, recompensas agrupadas e níveis são preservados.
+- XP e bronze de abates próximos são somados e exibidos em um único par de números; o dano de cada criatura continua individual.
+- Vários níveis ganhos em sequência são agrupados em um único destaque.
+- Barra de XP atualizada em tempo real, medidor temporário de dano total e DPS durante confrontos.
+- Impacto de tela reforçado e proporcional a críticos, golpes pesados e eliminações.
+- Sem imagens, sprites, fontes, bibliotecas ou recursos externos; todos os efeitos continuam desenhados por Canvas/CSS.
+
+
+LIMIAR — BUILD 7.0 · RPG DE AÇÃO
+
+- Combate por turnos substituído por combate em tempo real no próprio mapa.
+- Ataque básico com clique esquerdo, clique direito ou Espaço.
+- Segurar o botão do mouse ou Espaço mantém ataques na cadência de cada classe.
+- TAB alterna o alvo entre inimigos vivos, do mais próximo ao mais distante.
+- O herói pode aproximar-se automaticamente de alvos fora do alcance; movimento manual cancela a aproximação.
+- Guerreiro recebe sequência de três golpes, com animação de lâmina e impacto crescente.
+- Arqueiro dispara projéteis com rastro e maior cadência; Mago usa orbes arcanos e magia.
+- Inimigos atacam em tempo real, com preparação visível, janela de dano e recuperação.
+- Esquiva transferida de Espaço para X; cancela a aproximação automática e concede janela de evasão.
+- Rotação da câmera, movimentação relativa à câmera e IA individual do Brotling preservadas.
+- Removido conflito de atalho: J exporta jornada; X é esquiva.
+- Barra de habilidades, alvo selecionado, vida de inimigos, efeitos de dano e recompensas integrados ao mapa.
+- Renderização 100% procedural; nenhuma imagem, sprite ou dependência visual externa.
+
+LIMIAR — BUILD 6.3
+BROTLING: RIG, ANIMAÇÃO E IA INDIVIDUAIS
+
+BASE ANTERIOR: BUILD 6.2 — CÂMERA ISOMÉTRICA ROTATIVA E CRIATURAS DIRECIONAIS
+
+NOVIDADES
+- Câmera mundial pode girar em quatro orientações de 90 graus, com interpolação suave.
+- Q gira para a esquerda; R gira para a direita. Botões no HUD também permitem rotacionar.
+- WASD e setas continuam relativos à tela após cada rotação; W sempre move para cima na tela.
+- Herói mantém a orientação do mundo ao girar a câmera e ajusta sua representação visual de forma suave.
+- Minimap gira junto com a câmera, preservando a orientação dos marcadores e do jogador.
+- Profundidade de desenho de objetos e atores usa a coordenada projetada na tela, mantendo oclusão coerente em todas as rotações.
+- Criaturas têm orientação própria de movimento; corpo e cabeça apontam para a direção em que patrulham ou perseguem.
+- Animações procedurais de caminhada, passada alternada, cauda, asas/nadadeiras, placas, núcleo e respiração.
+- Silhuetas elementais diferenciadas e renderizadas sem sprites, imagens ou assets externos.
+- Rotação atual da câmera é salva e restaurada ao recarregar a jornada.
+
+CONTROLES
+W/A/S/D ou setas: movimentar em relação à tela.
+Q: girar câmera para a esquerda.
+R: girar câmera para a direita.
+E/Enter: interagir.
+Shift: correr.
+Espaço: esquivar.
+
+COMPATIBILIDADE
+- Mantém salvamentos da Build 6.1 e versões anteriores.
+- Nenhuma biblioteca externa, imagem, sprite, SVG ou requisição de rede foi adicionada.
+- Toda a renderização e animação continuam geradas por JavaScript e Canvas 2D.
+
+LIMIAR — RPG DO CASTELO
+BUILD 6.1 · MOVIMENTO RELATIVO À CÂMERA · RPG DE EXPLORAÇÃO 2.5D
+
+INSTALAÇÃO
+1. Extraia o arquivo ZIP para uma pasta.
+2. Abra index.html no Chrome, Edge ou Firefox atualizado.
+3. Digite o nome do personagem.
+4. Escolha Guerreiro, Arqueiro ou Mago.
+5. Use o teclado para explorar o Castelo do Limiar.
+
+O jogo funciona localmente, sem instalação, servidor, conexão com a internet ou dependências externas. O progresso e as posições de exploração são salvos no navegador e perfil usados.
+
+O MUNDO
+- Castelo explorável em perspectiva isométrica, com câmera que acompanha o personagem.
+- Quatro portais físicos no pátio do castelo.
+- Quatro regiões com três portais de bioma cada.
+- Doze mapas de bioma com paletas, terreno, clima e decoração diferentes.
+- Movimento contínuo, colisões, corrida, esquiva e minimapa.
+- NPCs interativos: ferreiro, mercador, arquivista e pontos de repouso.
+- Criaturas patrulham os mapas, percebem o jogador, perseguem e iniciam encontros ao alcançar o personagem.
+- Baús, santuários e selos dos regentes podem ser encontrados durante a exploração.
+- Vitórias em uma região liberam o desafio do regente após três encontros vencidos.
+- A posição exata é preservada ao iniciar e terminar uma batalha.
+
+PERSONAGEM E COMBATE
+- Criação de personagem com nome e três classes jogáveis.
+- Guerreiro: alta resistência, postura defensiva e golpes de impacto.
+- Arqueiro: velocidade, precisão, disparos múltiplos e maior chance crítica.
+- Mago: habilidades arcanas, recuperação de vigor e regeneração adicional de foco.
+- Combate por turnos com quatro habilidades por classe, custos de foco, itens e retirada.
+- Vantagens elementais, acertos críticos e efeitos de estado.
+- Animações de ataque, recuo, partículas, impactos, cura, defesa, tremor crítico e nocaute devastador.
+- Progressão por experiência, níveis, atributos, moedas, poções e éter.
+- Ficha de personagem, bestiário de inimigos e oficina de suprimentos.
+
+CONTROLES DE EXPLORAÇÃO
+- W/A/S/D ou setas: andar em relação à tela/câmera (W sobe na tela, S desce, A vai à esquerda, D à direita). As diagonais são combinadas automaticamente.
+- A orientação do personagem acompanha a direção em oito sentidos, com virada suave, olhos/rosto, arma e postura ajustados para frente, costas e perfil.
+- A caminhada possui ciclo de pernas e balanço do corpo; parado, o personagem respira e mantém a direção escolhida.
+- E ou Enter: interagir com portais, NPCs, baús, santuários e inimigos próximos.
+- Shift: correr.
+- Espaço: esquiva rápida na direção pressionada; sem direção, esquiva para onde o personagem está olhando (com recarga).
+- C: personagem.
+- B: bestiário.
+- O: oficina.
+- X: exportar a jornada em JSON.
+- N: iniciar nova jornada (com confirmação).
+- Escape: voltar do bioma à região e da região ao castelo.
+- M: alternar som.
+- F: alternar tela cheia.
+
+MENUS
+- Tab / Shift+Tab: avançar ou retroceder pelos controles.
+- Setas: navegação espacial quando um botão do menu está focado.
+- Enter / Espaço: ativar o botão focado.
+- Escape: retornar ao mapa anterior a partir de Personagem, Bestiário ou Oficina.
+
+CONTROLES DE COMBATE
+- 1–4: usar a habilidade correspondente.
+- P: usar Poção de Âmbar.
+- E: usar Éter Condensado.
+- R ou Escape: tentar recuar (não é possível fugir de regentes).
+
+SALVAMENTO
+- Progresso, inventário, vitórias, baús abertos e posições são salvos automaticamente.
+- X ou EXPORTAR cria uma cópia JSON da jornada.
+- N ou NOVA JORNADA abre a confirmação de reinício.
+- Salvamentos das versões anteriores são migrados quando possível.
+- Limpar os dados locais do navegador pode apagar a jornada; exporte uma cópia antes.
+
+REGRA VISUAL
+Não gerar, buscar, exibir nem incorporar imagens. Todo o jogo é construído com HTML, CSS, JavaScript e Canvas 2D: mapas isométricos, arquitetura, personagens, inimigos, vegetação, portais, partículas, luzes, clima e animações são desenhados por código. Não há sprites, arquivos de imagem, fontes externas, bibliotecas remotas ou requisições de rede.
+
+
+BUILD 6.3 — BROTLING: ANIMAÇÃO E IA INDIVIDUAIS
+- Brotling deixou de usar o rig genérico: corpo de madeira viva, raízes articuladas, braços de galho, coração de seiva, face direcional e copa de folhas animadas.
+- Animações próprias para repouso, respiração, caminhada, alerta, preparação de investida, salto/investida e recuperação.
+- Orientação em oito direções com rosto frontal, perfil e costas; a câmera isométrica continua determinando a leitura direcional.
+- IA exclusiva: patrulha curta, detecção, aproximação, telegráfico, investida e retorno ao ponto de origem.
+- Desvio procedural de obstáculos por busca local quando o caminho direto fica bloqueado.
+- Token CSS procedural exclusivo no combate e no bestiário; sem sprites, imagens ou assets externos.
+- As demais criaturas permanecem inalteradas nesta etapa.
+
+BUILD 8.0 — HORDAS E COMBATE EM ÁREA
+- Removido o pop-up de nome de monstro durante o combate; o alvo selecionado exibe somente uma barra de vida discreta.
+- Removidos rótulos flutuantes de espécie no mapa e no Brotling; mensagens de derrota não exibem nomes de inimigos comuns.
+- Densidade aumentada para 42 criaturas por bioma e 44 nos biomas do Vale, em seis grupos maiores.
+- Ao detectar o herói ou receber dano, um inimigo alerta todo o seu grupo.
+- Grupos procuram posições individuais em volta do jogador para formar uma box legível.
+- Colisão entre criaturas evita empilhamento; colisão com o herói adiciona peso físico ao cerco; esquiva permite romper o bloqueio.
+- A movimentação dos grupos usa busca por passos alternativos para contornar outros monstros e obstáculos.
+- Guerreiro recebe cleave no ataque básico e Impacto Sísmico ampliado; Arqueiro recebe Chuva de Flechas de maior alcance; Mago recebe Nova Etérea ampliada.
+- Adicionado contador discreto de sequência de eliminações.
+- Níveis de detalhe por distância reduzem o custo de desenho de monstros distantes; inimigos próximos, alvos selecionados, chefes e ataques mantêm a apresentação completa.
+- Brotling preserva sua anatomia procedural e IA dedicadas; a versão distante usa uma silhueta vegetal reduzida, sem imagens ou sprites.
+- IDs dos inimigos originais permanecem estáveis; novos membros recebem IDs adicionais para não invalidar derrotas salvas anteriormente.
+- Tudo permanece desenhado por código, sem imagens, sprites ou dependências externas.
+
+
+PERSISTÊNCIA DO MUNDO — BUILD 8.2.3
+- Novo módulo `world-persistence.js` com snapshots serializáveis e versionados por mapa.
+- O estado em memória do mundo é preservado ao abrir Personagem, Bestiário ou Oficina; a interface não recria inimigos, grupos, projéteis, cooldowns ou combate ao retornar ao mesmo mapa.
+- Snapshots restauram posição/alvo/direção do herói, câmera, inimigos e IA (incluindo Brotling), vida dos inimigos, estados, animações, partículas, projéteis, acertos pendentes, cooldowns, canalização de consumíveis e medidor de combate.
+- O relógio de simulação é pausável e fica congelado enquanto o mundo está fora de tela ou um diálogo modal está aberto. Nenhuma IA, partícula ou animação avança atrás de modais.
+- Snapshots são salvos periodicamente, em transições de mapa e nos eventos críticos; `pagehide` e `beforeunload` também solicitam gravação.
+- Restauração por mapa mantém snapshots independentes; dados inválidos são rejeitados antes de modificar parcialmente o runtime.
+- Sistema de respawn mescla a formação-base com o snapshot: só inimigos mortos cujo prazo terminou reaparecem; inimigos vivos mantêm HP, posição e comportamento.
+- Baús abertos são reconstruídos com aparência aberta e alvo de interação `VAZIO`.
+- Salvamento migra para `limiar-rpg-save-v7`, mantendo leitura de v6 e versões anteriores.
+- Testes adicionados para snapshots, dados inválidos, relógio pausável, respawn e integração com renderização; `node tests/run-all.cjs` executa 7 suítes.
+- Todo o conteúdo visual continua procedural; nenhum arquivo de imagem, sprite ou dependência externa foi adicionado.
+
+BUILD 8.14.8 — REFINAMENTO DO ABDÔMEN COM REFERÊNCIA RAFAXLAB
+- Refinada a transferência de movimento da pelve para o core e deste para o tórax, com leve atraso de fase para evitar rotação em bloco.
+- A resposta abdominal agora distingue impacto, apoio, impulsão e suspensão na corrida.
+- Melhorada a flexão frontal, a compensação lateral e a contrarrotação axial, mantendo amplitudes controladas.
+- As três placas abdominais ganharam respostas independentes e pequenas variações de altura/ângulo; adicionados volumes laterais sob a armadura para suavizar a silhueta.
+- Mantida a respiração sutil em repouso e reduzida durante a corrida.
+- Nenhuma outra região corporal, controle ou mecânica foi alterada.
+
+
+BUILD 8.14.11 — BRAÇOS SUPERIORES MASCULINOS (BÍCEPS E TRÍCEPS)
+- Criados volumes procedurais próprios para bíceps, tríceps e braquial, alinhados dinamicamente ao eixo ombro-cotovelo e integrados ao tecido do braço superior.
+- A ativação muscular alterna conforme a direção do balanço do braço: flexores na recuperação anterior e extensores na extensão posterior, com amplitude maior e controlada durante a corrida.
+- Adicionada deformação de volume discreta, torção longitudinal sutil e indicação de flexão funcional sem alterar ainda a geometria ou o equipamento dos antebraços e das mãos.
+- Criados encaixes independentes `leftUpperArm` e `rightUpperArm`; os slots legados `leftArm` e `rightArm` permanecem disponíveis.
+- Ombros, tórax, abdômen, pelve, glúteos, pernas e pés foram preservados. Nenhuma velocidade, controle, mecânica, HUD ou classe foi alterada. O modelo continua masculino e todo o desenho permanece procedural, sem imagens ou texturas externas.
+- Testes automatizados: `node tests/run-all.cjs` executa 34 suítes, incluindo varredura das poses de bíceps, tríceps, braquial, repouso, caminhada, corrida e fechamento de ciclo.
+
+
+BUILD 8.14.16 — REFINAMENTO DA MALHA CRANIANA MASCULINA
+- Substituída a sobreposição de elipsoides da abóbada por uma malha procedural única com perfil lofted e interpolação Catmull-Rom.
+- Refinados os perfis parietal, temporal, frontal e occipital; a base craniana estreita gradualmente e a coroa fecha com continuidade geométrica.
+- Geradas normais suaves a partir das derivadas do perfil para melhorar iluminação e leitura de volume sem texturas.
+- Mandíbula, queixo, pescoço, rig, estabilização craniana, equipamentos, animações e demais regiões corporais preservados. A cabeça continua careca e sem rosto.
+- Adicionado teste de malha para resolução, topologia, índices, limites e normalização das normais; `node tests/run-all.cjs` executa 38 suítes.
+\n\nBUILD 8.14.17 — ORELHAS E REFINAMENTO DA NUCA MASCULINA\n- Adicionadas orelhas procedurais bilaterais com pavilhão, hélice, anti-hélice, concha, canal auditivo, trago e lóbulo; seguem as transformações da cabeça.\n- Adicionados encaixes modulares `ears`, `leftEar` e `rightEar` para futuros acessórios auriculares.\n- Suavizada a transição occipital inferior e remodelados os volumes posteriores cervicais para reduzir a aparência de saliência separada na nuca.\n- Preservada a cabeça careca e sem rosto: nenhum cabelo, capuz ou traço facial foi adicionado. Pescoço, mandíbula, queixo e demais regiões corporais mantidos.\n- Testes automatizados atualizados para encaixes, geometria auricular, continuidade da nuca e preservação do blockout sem rosto.\n
+
+BUILD 8.14.21 — BOCA MASCULINA PROCEDURAL
+- Adicionada região perioral com filtro labial, arco do cupido, lábio superior, lábio inferior e comissuras.
+- A boca permanece fechada e neutra; volumes discretos acompanham a curvatura frontal e preservam proporções masculinas naturais.
+- Mantidos o crânio careca, olhos, sobrancelhas, nariz, mandíbula, queixo, pescoço, rig e todas as animações corporais.
+- Nenhuma armadura, equipamento, controle ou mecânica de jogo foi alterada: esta etapa trabalha exclusivamente a anatomia do corpo.
+- Testes da cabeça atualizados para validar a geometria perioral e a preservação da cabeça sem cabelo/capuz.
+
+
+BUILD 8.14.22 — REGIÃO MALAR MASCULINA
+- Adicionados volumes bilaterais das bochechas com plenitude medial controlada, integrados entre a região orbital, a lateral do nariz e a mandíbula.
+- Definidos planos zigomáticos suaves sob as pálpebras inferiores, afinando em direção às têmporas para preservar uma silhueta facial masculina.
+- Incluídas sombras infraorbitais discretas para separar os planos sem criar olheiras marcadas.
+- Preservados boca, nariz, olhos, sobrancelhas, crânio, mandíbula, queixo, pescoço, rig, animações e equipamentos. Nenhuma imagem, sprite, textura externa ou dependência visual foi adicionada.
+- Testes da cabeça atualizados para validar a presença bilateral dos volumes malares e a continuidade dos planos faciais.
+
+\nBUILD 8.14.23 — TRANSIÇÃO NASOLABIAL
+- Adicionada curva bilateral do sulco nasolabial, nascendo junto às asas nasais e suavizando antes das comissuras.
+- Acrescentado plano de transição tonal lateral e pequeno volume de suporte para integrar asa nasal e bochecha.
+- Sulcos deliberadamente rasos e com desaparecimento gradual para evitar aparência de rugas desenhadas ou linhas excessivamente escuras.
+- Preservados boca, nariz, maçãs do rosto, olhos, crânio, mandíbula, queixo, pescoço, rig, animações, equipamentos e mecânicas.
+- Desenvolvimento exclusivamente procedural: nenhuma imagem, sprite, textura externa ou modelo importado.

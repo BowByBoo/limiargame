@@ -1,0 +1,20 @@
+LIMIAR — BUILD 8.21.1 · MAGIC TANKER · INSPETOR DE CABEÇA E REVISÃO MULTI-ÂNGULO
+
+LIMIAR é um RPG de ação procedural com duas classes jogáveis: Magic Tanker e Archer Healer. O mundo e os personagens são desenhados por código, sem imagens, sprites, texturas externas ou dependências visuais externas.
+
+CONTROLES
+- Botão direito pressionado: caminhar continuamente na direção do cursor.
+- Shift pressionado enquanto mantém o botão direito faz o Magic Tanker entrar em pré-corrida; após cerca de 1 segundo ele passa para a corrida plena (mais rápida e com animação de sprint).
+- Arrastar com o botão esquerdo desloca a câmera.
+- A prepara o ataque básico; botão esquerdo confirma a direção do ataque.
+- Q/W/E/R preparam as magias; botão esquerdo confirma a ação preparada.
+- Ataque básico: alcance aumentado em 37% e recarga do ataque básico: 0,2 s.
+
+PERSONAGEM — BUILD 8.21.1
+Calcanhar flutuante na caminhada (heel-roll suave) e impacto com spike/absorção. Corrida permanece no mediopé. Locomoção em três estágios: caminhada, pré-corrida (jog — o antigo perfil de corrida) e corrida plena (sprint). O sprint aumenta voo entre passadas, elevação do joelho, inclinação do tronco, balanço dos braços e velocidade (4,85 → 5,75). A cabeça multi-ângulo da build 8.15 permanece.
+
+Para validar as funcionalidades, execute `node tests/run-all.cjs` nesta pasta (Node.js necessário apenas para testes; o jogo abre diretamente pelo `index.html`).
+
+INSPETOR DE CABEÇA (ferramenta de desenvolvimento)
+- Abra inspetor-cabeca.html diretamente no navegador, na mesma pasta do jogo. Ele mostra a cabeça do Magic Tanker em escala grande e em nove ângulos, com guias de proporção opcionais. Não faz parte do jogo e não usa imagens nem rede.
+- Testes: node tests/run-all.cjs

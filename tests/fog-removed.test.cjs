@@ -1,0 +1,14 @@
+'use strict';
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const root = path.join(__dirname, '..');
+const world = fs.readFileSync(path.join(root, 'world.js'), 'utf8');
+const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+const dayNight = require('../day-night.js');
+assert.doesNotMatch(world, /LimiarVision|updateFogOfWar|drawFogOfWar|isFogVisiblePosition|fogVisibleCells|fogSeenCells/);
+assert.doesNotMatch(html, /vision\.js/);
+assert.equal(fs.existsSync(path.join(root, 'vision.js')), false, 'módulo de Fog of War removido do pacote');
+assert.equal(typeof dayNight.visionRadius, 'undefined', 'dia/noite não controla visão');
+assert.match(world, /function drawMinimap\(\)[\s\S]*?for\(const e of world\.enemies\)/, 'minimapa continua exibindo o mundo e inimigos sem fog');
+console.log('PASSOU: Fog of War removido do runtime, salvamento e minimapa.');
